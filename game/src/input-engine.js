@@ -3,7 +3,7 @@
 // keyboard; the global keys (start, pause, mute) are read here as one-shot presses.
 
 /** Global actions, not tied to a player. */
-export const GLOBAL = { CONFIRM: 'confirm', PAUSE: 'pause', MUTE: 'mute', DEBUG: 'debug' };
+export const GLOBAL = { CONFIRM: 'confirm', PAUSE: 'pause', MUTE: 'mute', DEBUG: 'debug', HELP: 'help' };
 
 const GLOBAL_KEYS = new Map([
   ['Enter', GLOBAL.CONFIRM],
@@ -11,6 +11,7 @@ const GLOBAL_KEYS = new Map([
   ['Escape', GLOBAL.PAUSE],
   ['KeyP', GLOBAL.PAUSE],
   ['KeyM', GLOBAL.MUTE],
+  ['KeyC', GLOBAL.HELP],
   ['Backquote', GLOBAL.DEBUG],
 ]);
 
@@ -18,7 +19,7 @@ const GLOBAL_KEYS = new Map([
 const OWNED = new Set([
   'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Escape', 'Enter',
   'KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL',
-  'Semicolon', 'KeyP', 'KeyM', 'KeyC', 'KeyQ', 'Backquote',
+  'Semicolon', 'Quote', 'KeyP', 'KeyM', 'KeyC', 'KeyQ', 'KeyT', 'Backquote',
 ]);
 
 export function createInput() {

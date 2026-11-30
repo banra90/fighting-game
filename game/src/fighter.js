@@ -3,9 +3,9 @@
 // feeds every fighter a command from its controller (a keyboard scheme or the demo AI), and only
 // the state handlers move the body, so both players obey exactly the same rules.
 //
-// A fighter's three buttons are mapped to its archetype's moves here: the "heavy" button is a
-// launcher up close for a brawler and a long kick for a striker, so the two fighters play
-// differently through the same three buttons.
+// A fighter's buttons are mapped to its archetype's moves here: the "heavy" button is a launcher up
+// close for a brawler and a long kick for a striker, so the two fighters play differently through
+// the same buttons, and the super button takes the archetype's own super (a lunge or a flame wave).
 
 import { ARENA, BODY_GAP } from './config.js';
 import { STATE, enter } from './states.js';
@@ -13,19 +13,27 @@ import { stepState } from './fighter-states.js';
 
 /** The neutral command a fighter receives when nothing is pressed. */
 export function emptyCommand() {
-  return { move: 0, jump: false, startBlock: false, attack: null, dash: 0 };
+  return { move: 0, jump: false, startBlock: false, attack: null, super: false, dash: 0 };
 }
 
-/** Attack ids a button maps to, by fighter archetype. */
+/**
+ * Attack ids a button maps to, by fighter archetype. The heavy button is a launcher for the brawler
+ * and a long kick for the striker; the super button is the archetype's own super hitbox shape.
+ */
 const ARCHETYPE = {
-  brawler: { light: 'jab', heavy: 'upper', special: 'special' },
-  striker: { light: 'jab', heavy: 'kick', special: 'special' },
+  brawler: { light: 'jab', heavy: 'upper', special: 'special', super: 'super' },
+  striker: { light: 'jab', heavy: 'kick', special: 'special', super: 'super' },
 };
+
+/** Which local hitbox set a super uses: a wave for the striker, a lunge for the brawler. */
+const SUPER_SHAPE = { brawler: 'brawler', striker: 'striker' };
 
 export function createFighter(id, profile, spawnX, facing) {
   const fighter = {
     id,
     profile,
+    /** The super's hitbox set and name, by archetype. */
+    superStyle: SUPER_SHAPE[profile.archetype] ?? 'striker',
     buttons: ARCHETYPE[profile.archetype] ?? ARCHETYPE.brawler,
     spawnX,
     spawnFacing: facing,

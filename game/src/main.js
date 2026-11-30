@@ -6,7 +6,7 @@
 // ?shot=title|play|ko|win|controls (with &seed=N) stages a scene for a screenshot instead of
 // running the loop: the scene is simulated for real, painted twice and window.__shotReady is set.
 
-import { DEMO, STEP, TEXT } from './config.js';
+import { DEMO, METER, STEP, STAGES, TEXT } from './config.js';
 import { createRandom } from './random.js';
 import { createInput, GLOBAL } from './input-engine.js';
 import { createScheme, ACTIONS } from './input-scheme.js';
@@ -14,6 +14,7 @@ import { createAudio } from './audio.js';
 import { createEffects } from './effects.js';
 import { createBattle, PHASE } from './battle.js';
 import { createRenderer, SCREEN } from './render.js';
+import { createStage } from './stage.js';
 import { FIGHTERS } from './config.js';
 import { createDemoPilot } from './demo-ai.js';
 import { stageShot } from './shots.js';
@@ -32,7 +33,8 @@ const status = document.getElementById('status');
 const audio = createAudio();
 const effects = createEffects(random);
 const battle = createBattle([FIGHTERS.solene, FIGHTERS.kestrel], effects, audio);
-const renderer = createRenderer(canvas);
+const stage = createStage(random);
+const renderer = createRenderer(canvas, stage);
 
 function announce(message) {
   status.textContent = message;
@@ -68,9 +70,25 @@ function runGame() {
   let demoOn = false;
   let announcedOver = false;
   let lastInputAt = performance.now();
+  let stagePick = null;
+  /** Where the controls card was opened from, so backing out returns there. */
+  let controlsFrom = SCREEN.TITLE;
+
+  // A dev hook into the screen flow, for console inspection only.
+  window.__ember.view = {
+    get screen() {
+      return screen;
+    },
+    get stagePick() {
+      return stagePick;
+    },
+    get demoOn() {
+      return demoOn;
+    },
+  };
 
   function startAttract() {
-    battle.start();
+    battle.start({ stage: Math.random() < 0.5 ? STAGES.RIDGE : STAGES.HALL });
     battle.state.demo = true;
     battle.idleCommands();
     demoOn = true;
@@ -79,7 +97,8 @@ function runGame() {
 
   function startMatch() {
     announcedOver = false;
-    battle.start();
+    // The title's stage choice: a stage pins round one, RANDOM tosses it.
+    battle.start({ stage: stagePick });
     battle.state.demo = false;
     screen = SCREEN.MATCH;
     accumulator = 0;
@@ -123,12 +142,26 @@ function runGame() {
           toTitle();
         } else if (screen === SCREEN.MATCH) {
           screen = SCREEN.PAUSED;
-          announce('Paused.');
+          announce('Paused. P or Esc resumes, Q quits to the title, C shows the controls.');
         } else if (screen === SCREEN.PAUSED) {
           screen = SCREEN.MATCH;
           announce('Playing.');
         } else if (screen === SCREEN.CONTROLS) {
-          screen = SCREEN.TITLE;
+          screen = controlsFrom;
+        }
+        continue;
+      }
+      if (action === GLOBAL.HELP) {
+        if (screen === SCREEN.TITLE) {
+          controlsFrom = SCREEN.TITLE;
+          screen = SCREEN.CONTROLS;
+          announce('Controls. Player 1 W A S D and F G H plus J super, player 2 arrows, K L semicolon apostrophe. Escape or Enter to go back.');
+        } else if (screen === SCREEN.PAUSED) {
+          controlsFrom = SCREEN.PAUSED;
+          screen = SCREEN.CONTROLS;
+          announce('Controls. Escape or Enter to go back.');
+        } else if (screen === SCREEN.CONTROLS) {
+          screen = controlsFrom;
         }
         continue;
       }
@@ -137,16 +170,23 @@ function runGame() {
         else if (screen === SCREEN.PAUSED) {
           screen = SCREEN.MATCH;
         } else if (screen === SCREEN.MATCH && battle.matchOver) startMatch();
-        else if (screen === SCREEN.CONTROLS) screen = SCREEN.TITLE;
+        else if (screen === SCREEN.CONTROLS) screen = controlsFrom;
       }
     }
   }
 
+  /** Whether a fighter's bar is full enough for the super. */
+  function superReady(fighter) {
+    return fighter.meter >= METER.superCost;
+  }
+
   function handleStepKeys() {
-    if (screen === SCREEN.TITLE && input.pressed('KeyC')) {
-      screen = SCREEN.CONTROLS;
-      announce('Controls. Player 1 W A S D and F G H, player 2 arrows and K L semicolon. Escape or Enter to go back.');
-      return;
+    if (screen === SCREEN.TITLE) {
+      // T cycles the stage choice: ridge, hall, random.
+      if (input.pressed('KeyT')) {
+        stagePick = stagePick === null ? STAGES.RIDGE : stagePick === STAGES.RIDGE ? STAGES.HALL : null;
+        announce(`Stage ${stagePick === null ? 'random' : stagePick === STAGES.RIDGE ? 'ember ridge' : 'ember hall'}.`);
+      }
     }
     if (screen === SCREEN.PAUSED && input.pressed('KeyQ')) {
       toTitle();
@@ -157,13 +197,15 @@ function runGame() {
   /** Whether player 2 pressed anything this step. */
   function anyPlayerTwoKey() {
     return input.pressed('ArrowLeft') || input.pressed('ArrowRight') || input.pressed('ArrowUp') ||
-      input.pressed('ArrowDown') || input.pressed('KeyK') || input.pressed('KeyL') || input.pressed('Semicolon');
+      input.pressed('ArrowDown') || input.pressed('KeyK') || input.pressed('KeyL') ||
+      input.pressed('Semicolon') || input.pressed('Quote');
   }
 
   /** Whether player 1 pressed anything this step. */
   function anyPlayerOneKey() {
     return input.pressed('KeyA') || input.pressed('KeyD') || input.pressed('KeyW') ||
-      input.pressed('KeyS') || input.pressed('KeyF') || input.pressed('KeyG') || input.pressed('KeyH');
+      input.pressed('KeyS') || input.pressed('KeyF') || input.pressed('KeyG') ||
+      input.pressed('KeyH') || input.pressed('KeyJ');
   }
 
   function step() {
@@ -233,7 +275,7 @@ function runGame() {
     const demoCountdown = screen === SCREEN.MATCH && !demoOn && !battle.matchOver && battle.state.phase === PHASE.FIGHT
       ? Math.max(0, DEMO.idleSeconds - (performance.now() - lastInputAt) / 1000)
       : null;
-    renderer.draw({ battle, effects, screen, muted, debug, best, demoCountdown }, dt);
+    renderer.draw({ battle, effects, screen, muted, debug, best, demoCountdown, stagePick }, dt);
   }
 
   // The audio context waits for a gesture; the menu loop starts once it can.

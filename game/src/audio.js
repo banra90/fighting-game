@@ -113,6 +113,25 @@ export function createAudio() {
     tone('sine', pitch * 2.01, pitch * 1.4, 0.6, 0.09, now);
   }
 
+  /** A super leaving the hands: a rising saw sweep under a long noise roar. */
+  function superCry() {
+    const ctx = ensure();
+    if (ctx === null) return;
+    const now = ctx.currentTime;
+    tone('sawtooth', 150, 520, 0.42, 0.16, now);
+    noise(0.5, 0.22, 1800, now);
+  }
+
+  /** A super landing: the crash under the roar. */
+  function superHit() {
+    const ctx = ensure();
+    if (ctx === null) return;
+    const now = ctx.currentTime;
+    tone('square', 130, 42, 0.3, 0.34, now);
+    noise(0.32, 0.34, 1400, now);
+    tone('sine', 660, 220, 0.5, 0.12, now);
+  }
+
   /** The menu loop: a pentatonic figure over a low drone, one step every half second. */
   function tickLoop() {
     const ctx = ensure();
@@ -138,6 +157,8 @@ export function createAudio() {
     swing,
     whoosh,
     jump,
+    superCry,
+    superHit,
     fightBell() {
       bell(660);
     },

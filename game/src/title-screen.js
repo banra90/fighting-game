@@ -61,11 +61,11 @@ function drawRosterCard(context, fighter, centreX) {
   context.fillStyle = PALETTE.muted;
   context.fillText(fighter.profile.title, centreX, 516);
   context.fillStyle = PALETTE.text;
-  context.fillText(fighter.profile.id === 'solene' ? 'W A S D   F G H' : 'ARROWS   K L ;', centreX, 544);
+  context.fillText(fighter.profile.id === 'solene' ? 'W A S D   F G H J' : 'ARROWS   K L ; \'', centreX, 544);
 }
 
-/** The title frame. */
-export function drawTitle(context, fighters, time, best) {
+/** The title frame. `stagePick` is null (random), 'ridge' or 'hall'. */
+export function drawTitle(context, fighters, time, best, stagePick = null) {
   context.fillStyle = 'rgba(8, 4, 12, 0.5)';
   context.fillRect(0, 0, ARENA.width, ARENA.height);
   // The poster panel behind the logo.
@@ -84,17 +84,28 @@ export function drawTitle(context, fighters, time, best) {
   context.font = `600 19px ${FONT}`;
   context.textAlign = 'center';
   context.fillText(TEXT.subtitle, ARENA.width / 2, 286);
+  context.fillStyle = PALETTE.muted;
+  context.font = `600 12px ${FONT}`;
+  context.fillText(TEXT.banner.toUpperCase(), ARENA.width / 2, 308);
   drawRosterCard(context, fighters[0], 372);
   drawRosterCard(context, fighters[1], ARENA.width - 372);
   const pulse = 0.6 + Math.sin(time * 4) * 0.3;
   context.globalAlpha = pulse;
   context.font = `800 30px ${FONT}`;
   context.fillStyle = PALETTE.health;
-  context.fillText('PRESS ENTER TO FIGHT', ARENA.width / 2, 616);
+  context.fillText('PRESS ENTER TO FIGHT', ARENA.width / 2, 602);
   context.globalAlpha = 1;
   context.font = `600 15px ${FONT}`;
   context.fillStyle = PALETTE.muted;
-  context.fillText('C  controls        single keyboard, two players        matches won ' + best, ARENA.width / 2, 648);
+  context.fillText('T  stage: ' + stagePickText(stagePick) + '        C  controls        matches won ' + best, ARENA.width / 2, 632);
+  context.fillText('single keyboard, two players', ARENA.width / 2, 654);
+}
+
+/** The stage choice as the title names it. */
+function stagePickText(pick) {
+  if (pick === 'ridge') return 'EMBER RIDGE';
+  if (pick === 'hall') return 'EMBER HALL';
+  return 'RANDOM';
 }
 
 /** The "matches won" tally, persisted between visits. */

@@ -133,19 +133,29 @@ function drawSide(context, fighter, side, battle) {
   context.fillStyle = 'rgba(255, 255, 255, 0.14)';
   context.fillRect(barX + 2, barTop + 2, BAR.width - 4, 6);
 
-  // The bolt meter under the bar, full at METER.max and bright when a bolt is paid for.
+  // The meter under the bar: the bolt's blue, turning gold and pulsing at a full bar, when it
+  // offers the super.
   const meterY = barTop + BAR.height + 8;
   const meterW = Math.round(BAR.width * (fighter.meter / METER.max));
+  const charged = fighter.meter >= METER.superCost;
   context.fillStyle = '#0d0811';
   context.fillRect(barX, meterY, BAR.width, 9);
-  context.fillStyle = fighter.meter >= SPECIAL_COST ? PALETTE.meterFull : PALETTE.meter;
+  if (charged) {
+    context.save();
+    context.shadowColor = PALETTE.meterFull;
+    context.shadowBlur = 10 + Math.sin(performance.now() / 120) * 4;
+    context.fillStyle = PALETTE.meterFull;
+  } else {
+    context.fillStyle = fighter.meter >= SPECIAL_COST ? PALETTE.meterFull : PALETTE.meter;
+  }
   if (right) context.fillRect(barX + BAR.width - meterW, meterY, meterW, 9);
   else context.fillRect(barX, meterY, meterW, 9);
+  if (charged) context.restore();
   context.fillStyle = '#1c1220';
   for (let notch = 1; notch < 4; notch += 1) {
     context.fillRect(barX + (BAR.width * notch) / 4, meterY, 2, 9);
   }
-  text(context, fighter.meter >= SPECIAL_COST ? 'BOLT READY' : 'BOLT', right ? barX + BAR.width : barX, meterY + 30, 11, fighter.meter >= SPECIAL_COST ? PALETTE.meterFull : PALETTE.muted, align, FONT, '700');
+  text(context, charged ? 'SUPER READY' : fighter.meter >= SPECIAL_COST ? 'BOLT READY' : 'BOLT', right ? barX + BAR.width : barX, meterY + 30, 11, charged ? PALETTE.meterFull : fighter.meter >= SPECIAL_COST ? PALETTE.meter : PALETTE.muted, align, FONT, '700');
 }
 
 /** The clock in the middle, in a heavy plate, turning red in the last ten seconds. */
@@ -237,7 +247,24 @@ export function drawHud(context, battle) {
   drawSide(context, battle.fighters[1], 1, battle);
   drawClock(context, battle.state.time);
   drawBanner(context, battle);
+  if (battle.callOut !== null) drawCallOut(context, battle.callOut, battle.fighters[battle.callOut.side]);
   if (battle.state.phase === PHASE.MATCH_END) drawMatchEnd(context, battle);
+}
+
+/**
+ * The super's name card: thrown up under the clock in its owner's colour, in the window between
+ * the start and the hit.
+ */
+function drawCallOut(context, callOut, fighter) {
+  const alpha = Math.min(1, callOut.time / 0.25);
+  context.save();
+  context.globalAlpha = alpha;
+  const cx = ARENA.width / 2;
+  const rise = (1 - alpha) * 14;
+  panel(context, cx - 156, 138 - rise, 312, 44, 'rgba(16, 9, 18, 0.9)', fighter.profile.accent);
+  text(context, callOut.title, cx, 168 - rise, 26, fighter.profile.accent, 'center', FONT_TITLE);
+  text(context, fighter.profile.name + ' · SUPER', cx, 198 - rise, 12, PALETTE.muted, 'center', FONT, '700');
+  context.restore();
 }
 
 /** The pause overlay. */
@@ -259,18 +286,19 @@ export function drawControlsCard(context, onBack) {
   text(context, 'CONTROLS', 640, 136, 42, PALETTE.text, 'center', FONT_TITLE);
   text(context, 'One keyboard, two players. Hold back to guard.', 640, 172, 17, PALETTE.muted, 'center', FONT, '600');
   const columns = [
-    { x: 400, name: 'PLAYER 1  ·  SOLENE', colour: PALETTE.p1, lines: ['W   jump', 'A   back / guard', 'D   walk in', 'S   guard (hold)', 'F   jab, short reach', 'G   heavy, mid reach', 'H   bolt, far (25 meter)'] },
-    { x: 880, name: 'PLAYER 2  ·  KESTREL', colour: PALETTE.p2, lines: ['↑   jump', '←   back / guard', '→   walk in', '↓   guard (hold)', 'K   jab, short reach', 'L   heavy, mid reach', ';   bolt, far (25 meter)'] },
+    { x: 400, name: 'PLAYER 1  ·  SOLENE', colour: PALETTE.p1, lines: ['W   jump', 'A   back / guard', 'D   walk in', 'S   guard (hold)', 'F   jab, short reach', 'G   heavy, mid reach', 'H   bolt, far (25 meter)', 'J   super (full meter)'] },
+    { x: 880, name: 'PLAYER 2  ·  KESTREL', colour: PALETTE.p2, lines: ['↑   jump', '←   back / guard', '→   walk in', '↓   guard (hold)', 'K   jab, short reach', 'L   heavy, mid reach', ';   bolt, far (25 meter)', '\'   super (full meter)'] },
   ];
   for (const column of columns) {
     text(context, column.name, column.x, 226, 23, column.colour, 'center');
     for (let index = 0; index < column.lines.length; index += 1) {
-      text(context, column.lines[index], column.x, 268 + index * 33, 18, PALETTE.text, 'center', FONT, '600');
+      text(context, column.lines[index], column.x, 262 + index * 31, 17, PALETTE.text, 'center', FONT, '600');
     }
   }
-  text(context, 'A hit that lands may be chained: jab ─▸ heavy ─▸ bolt. Blocked hits chip damage.', 640, 512, 16, PALETTE.muted, 'center', FONT, '500');
-  text(context, 'First to 2 rounds of a 60 second clock. The AI takes player 2 while it idles.', 640, 540, 16, PALETTE.muted, 'center', FONT, '500');
-  text(context, onBack, 640, 592, 18, PALETTE.health, 'center', FONT, '700');
+  text(context, 'A hit that lands may be chained: jab ─▸ heavy ─▸ bolt. Blocked hits chip damage.', 640, 518, 16, PALETTE.muted, 'center', FONT, '500');
+  text(context, 'Hits, blocks and taking blows fill the bar; a full bar turns gold for the super.', 640, 544, 16, PALETTE.muted, 'center', FONT, '500');
+  text(context, 'First to 2 rounds of a 60 second clock. The AI takes player 2 while it idles.', 640, 568, 16, PALETTE.muted, 'center', FONT, '500');
+  text(context, onBack, 640, 606, 18, PALETTE.health, 'center', FONT, '700');
 }
 
 /** The demo badge, counting down to the AI taking player 2. */
@@ -290,4 +318,15 @@ export function drawDemoBadge(context, countdown) {
 export function drawChips(context, muted, debug) {
   text(context, (muted ? 'SOUND OFF' : 'SOUND ON') + '  M', 24, ARENA.height - 18, 12, PALETTE.muted, 'left', FONT, '600');
   text(context, (debug ? 'HITBOXES ON' : 'HITBOXES OFF') + '  `', ARENA.width - 24, ARENA.height - 18, 12, PALETTE.muted, 'right', FONT, '600');
+}
+
+/** The small stage slate that names the arena a round is about to open on. */
+export function drawStageSlate(context, stage, round) {
+  const look = STAGE_LOOKS[stage] ?? STAGE_LOOKS[STAGES.RIDGE];
+  const cx = ARENA.width / 2;
+  context.save();
+  context.globalAlpha = 0.9;
+  panel(context, cx - 104, 154, 208, 40, 'rgba(14, 9, 16, 0.82)', look.ember);
+  text(context, 'ROUND ' + round + '  ·  ' + look.name, cx, 180, 15, look.ember, 'center', FONT, '700');
+  context.restore();
 }

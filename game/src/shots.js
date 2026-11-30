@@ -1,8 +1,9 @@
-// The screenshot scenes behind ?shot=title|play|ko|win|controls. Each runs the real battle forward
-// under the demo pilot (or a held-key phrase below) so the frame is a real render of the game's own
-// code, then hands back the screen to draw over it. The seed passed in makes a scene repeatable.
+// The screenshot scenes behind ?shot=title|play|ko|win|controls|debug|super. Each runs the real
+// battle forward under the demo pilot (or a held-key phrase below) so the frame is a real render of
+// the game's own code, then hands back the screen to draw over it. The seed passed in makes a scene
+// repeatable.
 
-import { ARENA, ROUND, STEP } from './config.js';
+import { ARENA, ROUND, STAGES, STEP } from './config.js';
 import { createDemoPilot } from './demo-ai.js';
 import { createScheme, ACTIONS } from './input-scheme.js';
 import { SCREEN } from './render.js';
@@ -39,7 +40,7 @@ function press(battle, side, held, seconds) {
 
 /** Put a scene on the battle and return the screen to draw. */
 export function stageShot(name, { battle, random, effects }) {
-  battle.start();
+  battle.start({ stage: STAGES.RIDGE });
   battle.state.demo = true;
   if (name === 'play') {
     // A set-piece: player 1 lands a jab, player 2 backs off with its guard up, then player 1 fires
@@ -63,16 +64,16 @@ export function stageShot(name, { battle, random, effects }) {
       b.facing = -1;
       a.meter = 100;
       b.health = 62;
-      battle.command(0, { move: 0, jump: false, startBlock: false, attack: null, dash: 0 });
-      battle.command(1, { move: 0, jump: false, startBlock: true, attack: null, dash: 0 });
+      battle.command(0, { move: 0, jump: false, startBlock: false, attack: null, super: false, dash: 0 });
+      battle.command(1, { move: 0, jump: false, startBlock: true, attack: null, super: false, dash: 0 });
       battle.step(STEP);
     }
     // Player 1 throws the bolt; hold the rest of the startup, then let it fly a few frames.
     press(battle, 0, ['KeyH'], 0.34);
     for (let frame = 0; frame < 12; frame += 1) {
       b.health = 62;
-      battle.command(0, { move: 0, jump: false, startBlock: false, attack: null, dash: 0 });
-      battle.command(1, { move: 0, jump: false, startBlock: true, attack: null, dash: 0 });
+      battle.command(0, { move: 0, jump: false, startBlock: false, attack: null, super: false, dash: 0 });
+      battle.command(1, { move: 0, jump: false, startBlock: true, attack: null, super: false, dash: 0 });
       battle.step(STEP);
     }
     return { screen: SCREEN.MATCH, debug: false };
@@ -100,8 +101,8 @@ export function stageShot(name, { battle, random, effects }) {
         b.facing = -1;
         b.health = mode === 'ko' ? 4 : 4;
         b.chip = 40;
-        battle.command(0, { move: 0, jump: false, startBlock: false, attack: null, dash: 0 });
-        battle.command(1, { move: 0, jump: false, startBlock: false, attack: null, dash: 0 });
+        battle.command(0, { move: 0, jump: false, startBlock: false, attack: null, super: false, dash: 0 });
+        battle.command(1, { move: 0, jump: false, startBlock: false, attack: null, super: false, dash: 0 });
         battle.step(STEP);
       }
     };
@@ -110,8 +111,8 @@ export function stageShot(name, { battle, random, effects }) {
     // Run the hit and the KO freeze; the sparks are still up and the body is landing.
     for (let frame = 0; frame < 10; frame += 1) {
       b.x = Math.min(b.x, 920);
-      battle.command(0, { move: 0, jump: false, startBlock: false, attack: null, dash: 0 });
-      battle.command(1, { move: 0, jump: false, startBlock: false, attack: null, dash: 0 });
+      battle.command(0, { move: 0, jump: false, startBlock: false, attack: null, super: false, dash: 0 });
+      battle.command(1, { move: 0, jump: false, startBlock: false, attack: null, super: false, dash: 0 });
       battle.step(STEP);
     }
     if (name === 'win') {
@@ -125,6 +126,39 @@ export function stageShot(name, { battle, random, effects }) {
       winner.x = 210;
       loser.x = ARENA.width - 210;
       winner.facing = 1;
+    }
+    return { screen: SCREEN.MATCH, debug: false };
+  }
+  if (name === 'super') {
+    // The super, frozen in its flare: Solene's flame wave thrown at a foe mid-air.
+    autoPlay(battle, random, 5);
+    const [a, b] = battle.fighters;
+    effects.clear();
+    const hold = () => {
+      battle.command(0, { move: 0, jump: false, startBlock: false, attack: null, super: false, dash: 0 });
+      battle.command(1, { move: 0, jump: false, startBlock: false, attack: null, super: false, dash: 0 });
+      battle.step(STEP);
+    };
+    for (let k = 0; k < 12; k += 1) {
+      a.state = 'idle';
+      b.state = 'idle';
+      a.y = 0;
+      b.y = 0;
+      a.attack = null;
+      b.attack = null;
+      a.x = 452;
+      b.x = 700;
+      a.facing = 1;
+      b.facing = -1;
+      a.meter = 100;
+      hold();
+    }
+    effects.clear();
+    effects.flash = 0.3;
+    press(battle, 0, ['KeyJ'], 0.5);
+    for (let frame = 0; frame < 4; frame += 1) {
+      b.health = Math.max(20, b.health);
+      hold();
     }
     return { screen: SCREEN.MATCH, debug: false };
   }
@@ -147,8 +181,8 @@ export function stageShot(name, { battle, random, effects }) {
       b.x = 660;
       a.facing = 1;
       b.facing = -1;
-      battle.command(0, { move: 0, jump: false, startBlock: false, attack: null, dash: 0 });
-      battle.command(1, { move: 0, jump: false, startBlock: false, attack: null, dash: 0 });
+      battle.command(0, { move: 0, jump: false, startBlock: false, attack: null, super: false, dash: 0 });
+      battle.command(1, { move: 0, jump: false, startBlock: false, attack: null, super: false, dash: 0 });
       battle.step(STEP);
     }
     press(battle, 0, ['KeyF'], 0.075);
@@ -162,8 +196,8 @@ export function stageShot(name, { battle, random, effects }) {
   right.x = ARENA.width - 150;
   left.facing = 1;
   right.facing = -1;
-  battle.command(0, { move: 0, jump: false, startBlock: true, attack: null, dash: 0 });
-  battle.command(1, { move: 0, jump: false, startBlock: true, attack: null, dash: 0 });
+  battle.command(0, { move: 0, jump: false, startBlock: true, attack: null, super: false, dash: 0 });
+  battle.command(1, { move: 0, jump: false, startBlock: true, attack: null, super: false, dash: 0 });
   for (let frame = 0; frame < 20; frame += 1) battle.step(STEP);
   return { screen: SCREEN.TITLE, debug: false };
 }

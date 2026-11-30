@@ -21,6 +21,8 @@ function decide(self, foe, random, toWall, dist, toward) {
   const foeRecovering = foe.attack !== null && foe.attack.elapsed > foe.attack.data.startup + foe.attack.data.active;
   const ahead = self.health > foe.health + 30;
 
+  // A full bar: fire the super instead of a poke whenever the foe is in front of it.
+  if (self.meter >= 100 && dist < 300 && foe.state !== STATE.KO) return { attack: null, superMove: true, move: toward, guard: false };
   // Punish a whiffed attack: the foe is inside its recovery and too close to walk away.
   if (foeRecovering && dist < 215) return { attack: self.health < 35 ? 'light' : 'heavy', move: toward, guard: false };
   // Guard the moment an attack is thrown.
@@ -72,6 +74,7 @@ export function createDemoPilot(random) {
       if (plan.move !== 0) command.move = plan.move;
       if (plan.jump) command.jump = true;
       if (plan.attack !== null) command.attack = plan.attack;
+      if (plan.superMove) command.super = true;
       return command;
     },
   };

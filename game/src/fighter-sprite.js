@@ -172,9 +172,35 @@ function specialPose(u) {
   return joints;
 }
 
+/** The super's wind-up and release: a deep crouch loading, then both arms thrown open. */
+function superPose(style, u) {
+  const joints = stance(0, 1);
+  const load = u < 0.32 ? easeOut(u / 0.32) : 1;
+  const release = u < 0.32 ? 0 : easeOut((u - 0.32) / 0.3);
+  joints.hipY -= load * 10;
+  joints.chestY -= load * 8;
+  jointHead(joints, -load * 6);
+  if (style === 'striker') {
+    // The flame wave: palms held low, then thrust flat out together.
+    arm(joints, 0, 158, 14 + release * 30, 130, 24 + release * 74, 132 + release * 22, true);
+    arm(joints, 0, 154, 4 + release * 24, 128, 14 + release * 64, 130 + release * 20, false);
+  } else {
+    // The lightning lunge: the shoulder loads back, then the lead fist spears forward.
+    arm(joints, 0, 158, 18 - load * 26 + release * 46, 162, 26 - load * 34 + release * 96, 168, true);
+    arm(joints, 0, 152, -14 - load * 8, 146, -24 - load * 14, 128, false);
+  }
+  leg(joints, 24 + release * 10, 56, 36 + release * 22, 2, true);
+  leg(joints, -26 - release * 12, 60, -40 - release * 20, 4, false);
+  return joints;
+}
+
+/** Put the head joint back with the chest moved, so a crouch keeps the neck. */
+function jointHead(joints, offset) {
+  joints.headY += offset;
+}
+
 /** The dash: a low forward lean, arms trailing. */
-function dashPose() {
-  const joints = rig();
+function dashPose() {  const joints = rig();
   joints.lean = 16;
   joints.hipY = 90;
   joints.chestY = 156;
@@ -195,7 +221,7 @@ function easeIn(t) {
 }
 
 /** The move's pose from its name, position through the move and time. */
-function attackFrom(move, elapsed) {
+function attackFrom(move, elapsed, style) {
   const data = MOVES[move];
   if (data === undefined) return null;
   const length = data.startup + data.active + data.recovery;
@@ -204,6 +230,7 @@ function attackFrom(move, elapsed) {
   if (move === 'kick') return kickPose(u);
   if (move === 'upper') return upperPose(u);
   if (move === 'special') return specialPose(u);
+  if (move === 'super') return superPose(style, u);
   return null;
 }
 
@@ -211,7 +238,7 @@ function attackFrom(move, elapsed) {
 function poseOf(fighter, time) {
   if (fighter.state === STATE.KO) return koPose();
   if (fighter.attack !== null) {
-    const pose = attackFrom(fighter.attack.move, fighter.attack.elapsed);
+    const pose = attackFrom(fighter.attack.move, fighter.attack.elapsed, fighter.superStyle);
     if (pose !== null) return pose;
   }
   if (fighter.state === STATE.HITSTUN) return hitPose(fighter.stateTime);

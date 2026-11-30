@@ -8,10 +8,10 @@
 // `cancelAfterHit` is the window, from the first active frame, in which an attack that connected
 // may be chained into the next stronger move. That is where combos come from.
 
-import { HITSTOP } from './config.js';
+import { HITSTOP, METER_GAIN } from './config.js';
 
 /** Attack strength order: a move may only be cancelled into a later one. */
-export const CHAIN = ['jab', 'kick', 'special'];
+export const CHAIN = ['jab', 'kick', 'special', 'super'];
 
 export const MOVES = {
   jab: {
@@ -26,7 +26,7 @@ export const MOVES = {
     push: 150,
     selfPush: 26,
     hitstop: HITSTOP.light,
-    meterGain: 5,
+    meterGain: METER_GAIN.jab,
     meterTake: 3,
     cancelAfterHit: 0.2,
     projectile: false,
@@ -46,7 +46,7 @@ export const MOVES = {
     push: 260,
     selfPush: 44,
     hitstop: HITSTOP.heavy,
-    meterGain: 9,
+    meterGain: METER_GAIN.kick,
     meterTake: 5,
     cancelAfterHit: 0.24,
     projectile: false,
@@ -67,7 +67,7 @@ export const MOVES = {
     push: 210,
     selfPush: 90,
     hitstop: HITSTOP.heavy,
-    meterGain: 11,
+    meterGain: METER_GAIN.upper,
     meterTake: 6,
     cancelAfterHit: 0.2,
     launch: 720,
@@ -89,7 +89,7 @@ export const MOVES = {
     push: 300,
     selfPush: 30,
     hitstop: HITSTOP.special,
-    meterGain: 12,
+    meterGain: METER_GAIN.special,
     meterTake: 7,
     cancelAfterHit: 0,
     projectile: true,
@@ -97,7 +97,69 @@ export const MOVES = {
     muzzle: { x: 74, y: -168 },
     hitboxes: [],
   },
+  /**
+   * The super: paid for with a full bar and never chainable, so it is a commitment. Both fighters
+   * get the same cost, reach and damage, so neither is favoured; the wave and the lunge differ in
+   * what the hitboxes do over the move (moves.js below).
+   */
+  super: {
+    label: 'Super',
+    startup: 0.4,
+    active: 0.34,
+    recovery: 0.62,
+    damage: 30,
+    hitStun: 0.6,
+    blockStun: 0.34,
+    chip: 8,
+    push: 460,
+    selfPush: 40,
+    hitstop: HITSTOP.super,
+    meterGain: METER_GAIN.super,
+    meterTake: 0,
+    cancelAfterHit: 0,
+    projectile: false,
+    /** A marker the combat layer and the HUD read for the big reaction and the call-out. */
+    super: true,
+    /** The super's hitboxes reach wide and hold, so a blocked super still pushes hard. */
+    hitboxes: [
+      { from: 0.4, to: 0.5, x: 14, y: -300, w: 160, h: 190 },
+      { from: 0.5, to: 0.6, x: 40, y: -250, w: 210, h: 160 },
+      { from: 0.6, to: 0.68, x: 60, y: -220, w: 240, h: 150 },
+      { from: 0.68, to: 0.74, x: 70, y: -206, w: 260, h: 140 },
+    ],
+  },
 };
+
+/** The two supers, one per fighter: Solene's spreading flame wave and Kestrel's lightning lunge. */
+export const SUPERS = {
+  striker: {
+    move: 'super',
+    title: 'EMBER WAVE',
+    /** The flame wave: a wall of fire that grows out from the monk and holds the stage. */
+    hitboxes: [
+      { from: 0.12, to: 0.3, x: 20, y: -300, w: 180, h: 190 },
+      { from: 0.3, to: 0.46, x: 40, y: -280, w: 280, h: 200 },
+      { from: 0.46, to: 0.6, x: 60, y: -260, w: 380, h: 210 },
+      { from: 0.6, to: 0.72, x: 80, y: -250, w: 460, h: 210 },
+    ],
+  },
+  brawler: {
+    move: 'super',
+    title: 'GALE SPIKE',
+    /** The lightning lunge: a tight, deep box carried forward as the body spears through. */
+    hitboxes: [
+      { from: 0.12, to: 0.26, x: 20, y: -270, w: 130, h: 170 },
+      { from: 0.26, to: 0.4, x: 40, y: -260, w: 140, h: 170 },
+      { from: 0.4, to: 0.54, x: 60, y: -260, w: 150, h: 170 },
+      { from: 0.54, to: 0.68, x: 80, y: -260, w: 160, h: 170 },
+    ],
+  },
+};
+
+/** A super's hitbox set and title for a fighter's archetype. */
+export function superFor(archetype) {
+  return SUPERS[archetype] ?? null;
+}
 
 /** A move's place in the chain order. */
 function chainIndex(move) {
@@ -108,8 +170,13 @@ function chainIndex(move) {
 export function liveHitboxes(move, elapsed) {
   const data = MOVES[move];
   if (data === undefined) return [];
+  return boxesAt(data.hitboxes, elapsed);
+}
+
+/** The boxes of one hitbox set that are live at `elapsed` seconds. */
+export function boxesAt(boxes, elapsed) {
   const live = [];
-  for (const box of data.hitboxes) {
+  for (const box of boxes) {
     if (elapsed >= box.from && elapsed < box.to) live.push(box);
   }
   return live;
@@ -128,6 +195,7 @@ export function moveLength(move) {
 export function canChain(attack, next) {
   const data = attack.data;
   if (data === undefined || data.cancelAfterHit === 0) return false;
+  if (data.chainOut === false) return false;
   if (attack.connectedAt < 0) return false;
   return attack.elapsed <= attack.connectedAt + data.cancelAfterHit && chainIndex(next) > chainIndex(attack.move);
 }

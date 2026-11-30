@@ -6,14 +6,14 @@
 import { emptyCommand } from './fighter.js';
 
 /**
- * Player 1: W A S D move and jump, F jab, G heavy, H special.
- * Player 2: arrow keys, K jab, L heavy, ; special.
+ * Player 1: W A S D move and jump, F jab, G heavy, H bolt, J super.
+ * Player 2: arrow keys, K jab, L heavy, ; bolt, ' super.
  * Blocking is holding the back key (away from the opponent) or the guard key, so a fighter guards
  * by pulling away and keeps backing off while it holds; the forward key walks in.
  */
 export const ACTIONS = {
-  P1: { left: ['KeyA'], right: ['KeyD'], jump: ['KeyW'], light: ['KeyF'], heavy: ['KeyG'], special: ['KeyH'], guard: ['KeyS', 'ControlLeft'] },
-  P2: { left: ['ArrowLeft'], right: ['ArrowRight'], jump: ['ArrowUp'], light: ['KeyK'], heavy: ['KeyL'], special: ['Semicolon'], guard: ['ArrowDown'] },
+  P1: { left: ['KeyA'], right: ['KeyD'], jump: ['KeyW'], light: ['KeyF'], heavy: ['KeyG'], special: ['KeyH'], super: ['KeyJ'], guard: ['KeyS', 'ControlLeft'] },
+  P2: { left: ['ArrowLeft'], right: ['ArrowRight'], jump: ['ArrowUp'], light: ['KeyK'], heavy: ['KeyL'], special: ['Semicolon'], super: ['Quote'], guard: ['ArrowDown'] },
 };
 
 function anyDown(engine, codes) {
@@ -38,10 +38,12 @@ export function createScheme(engine, actions) {
       const backHeld = fighterFacing === 1 ? left : right;
       command.startBlock = backHeld || anyDown(engine, actions.guard);
       command.jump = anyPressed(engine, actions.jump);
+      const superKey = anyPressed(engine, actions.super);
       const special = anyPressed(engine, actions.special);
       const heavy = anyPressed(engine, actions.heavy);
       const light = anyPressed(engine, actions.light);
       command.attack = special ? 'special' : heavy ? 'heavy' : light ? 'light' : null;
+      command.super = superKey;
       return command;
     },
   };

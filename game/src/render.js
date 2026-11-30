@@ -3,15 +3,13 @@
 // HUD, then whatever screen overlay is up). It reads state and never writes it, except for the
 // camera and the arena's own twinkle clock.
 
-import { ARENA, PALETTE } from './config.js';
-import { createStage } from './stage.js';
+import { ARENA, PALETTE, STAGES } from './config.js';
 import { drawFighter, drawShadow, drawBoxes, drawTrail } from './fighter-sprite.js';
 import { drawHud, drawPause, drawControlsCard, drawDemoBadge, drawChips } from './hud.js';
 import { drawTitle } from './title-screen.js';
 import { SPARK } from './effects.js';
 import { hurtbox } from './fighter.js';
 import { activeWorldBoxes } from './boxes.js';
-import { createRandom } from './random.js';
 import { PHASE } from './battle.js';
 
 /**
@@ -23,9 +21,8 @@ import { PHASE } from './battle.js';
  */
 export const SCREEN = { TITLE: 'title', CONTROLS: 'controls', MATCH: 'match', PAUSED: 'paused' };
 
-export function createRenderer(canvas) {
+export function createRenderer(canvas, stage) {
   const context = canvas.getContext('2d', { alpha: false });
-  const stage = createStage(createRandom(0x5eed));
   const view = { scale: 1, x: 0, y: 0 };
   let time = 0;
   let camera = 0;
@@ -69,6 +66,24 @@ export function createRenderer(canvas) {
         context.translate(spark.x, sy);
         context.rotate(spark.spin);
         context.fillRect(-spark.size, -spark.size * 0.3, spark.size * 2, spark.size * 0.6);
+      } else if (spark.kind === SPARK.flame) {
+        // A flame tongue: a soft rising teardrop in the warm palette.
+        context.globalCompositeOperation = 'lighter';
+        context.fillStyle = '#ffb066';
+        context.beginPath();
+        context.ellipse(spark.x, sy, spark.size * 0.7, spark.size * 1.5, spark.spin * 0.2, 0, Math.PI * 2);
+        context.fill();
+        context.fillStyle = '#ffe6a8';
+        context.beginPath();
+        context.ellipse(spark.x, sy, spark.size * 0.34, spark.size * 0.8, spark.spin * 0.2, 0, Math.PI * 2);
+        context.fill();
+      } else if (spark.kind === SPARK.spark) {
+        // The lightning shard of Kestrel's super: a bright hard streak.
+        context.globalCompositeOperation = 'lighter';
+        context.fillStyle = '#c9f2ff';
+        context.translate(spark.x, sy);
+        context.rotate(spark.spin);
+        context.fillRect(-spark.size * 1.8, -spark.size * 0.18, spark.size * 3.6, spark.size * 0.36);
       } else {
         context.fillStyle = spark.kind === SPARK.bolt ? '#ffd7a0' : '#fff3c8';
         context.translate(spark.x, sy);
@@ -152,6 +167,39 @@ export function createRenderer(canvas) {
     drawBoxes(context, boxes);
   }
 
+  /** The super's aura: a coloured glow and rising flames around a fighter while it is out. */
+  function drawSuperAura(fighter, profile) {
+    const attack = fighter.attack;
+    if (attack === null || !attack.data.super) return;
+    const t = attack.elapsed;
+    const live = t > attack.data.startup * 0.5 && t < attack.data.startup + attack.data.active + 0.1;
+    if (!live) return;
+    context.save();
+    context.globalCompositeOperation = 'lighter';
+    const glow = context.createRadialGradient(fighter.x, ARENA.groundY + fighter.y - 110, 10, fighter.x, ARENA.groundY + fighter.y - 110, 190);
+    glow.addColorStop(0, profile.accent + 'cc');
+    glow.addColorStop(0.5, profile.accent + '44');
+    glow.addColorStop(1, profile.accent + '00');
+    context.fillStyle = glow;
+    context.fillRect(fighter.x - 200, ARENA.groundY + fighter.y - 320, 400, 340);
+    context.restore();
+    // The flame tongues around the body, deterministic off the move's clock.
+    for (let index = 0; index < 9; index += 1) {
+      const seed = index * 2.399;
+      const sway = Math.sin(t * 18 + seed) * 16;
+      const rise = ((t * 260 + index * 41) % 210);
+      const fx = fighter.x + Math.cos(seed * 3) * 46 + sway;
+      const fy = ARENA.groundY + fighter.y - 30 - rise;
+      context.save();
+      context.globalAlpha = Math.max(0, 0.75 - rise / 230);
+      context.fillStyle = index % 2 === 0 ? profile.accent : '#ffe6a8';
+      context.beginPath();
+      context.ellipse(fx, fy, 12 - rise / 30, 24 - rise / 22, Math.sin(seed) * 0.4, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    }
+  }
+
   /** The world under the HUD: the stage bands, then everything the camera carries. */
   function drawWorld(state, effects, cameraShake, options) {
     context.save();
@@ -166,6 +214,7 @@ export function createRenderer(canvas) {
     const drawables = [];
     for (const fighter of state.fighters) drawables.push(fighter);
     for (const fighter of drawables) drawShadow(context, fighter, ARENA.groundY);
+    for (const fighter of state.fighters) drawSuperAura(fighter, fighter.profile);
     for (const fighter of drawables) {
       if (fighter.trail.length > 1) drawTrail(context, fighter);
     }
@@ -177,10 +226,11 @@ export function createRenderer(canvas) {
     drawTexts(effects);
     if (options.debug) drawDebug(state.fighters, state.bolts);
     context.restore();
-    // The drifting embers sit over everything, and move with the camera at a different rate.
+    // The drifting embers and the hall rain sit over everything, and move with the camera at a
+    // different rate.
     context.save();
     context.translate(-camera * 0.7, 0);
-    stage.drawEmbers(context, time);
+    stage.drawWeather(context, time);
     context.restore();
     context.restore();
   }
@@ -193,6 +243,9 @@ export function createRenderer(canvas) {
     time += dt;
     const { battle, screen } = scene;
     stage.step(dt, time);
+    // The battle owns which stage the round is on; the renderer only follows it, and a screenshot
+    // frame skips the crossover wash so the stage is shown at rest.
+    stage.set(battle.state.stage ?? STAGES.RIDGE, scene.snap === true);
     const shake = scene.effects.step(dt);
     if (battle.state.phase === PHASE.MATCH_END) followCamera(dt, battle.fighters, true);
     else followCamera(dt, battle.fighters, scene.snap === true);
@@ -204,8 +257,16 @@ export function createRenderer(canvas) {
 
     drawWorld(battle, scene.effects, shake, scene);
 
+    // The super flash: a warm wash over the arena while the hit settles.
+    if (scene.effects.flash > 0) {
+      context.fillStyle = '#ffe6b8';
+      context.globalAlpha = scene.effects.flash * 0.4;
+      context.fillRect(0, 0, ARENA.width, ARENA.height);
+      context.globalAlpha = 1;
+    }
+
     if (screen === SCREEN.TITLE) {
-      drawTitle(context, battle.fighters, time, scene.best);
+      drawTitle(context, battle.fighters, time, scene.best, scene.stagePick ?? null);
       drawChips(context, scene.muted, scene.debug);
       return;
     }

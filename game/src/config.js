@@ -43,6 +43,7 @@ export const HITSTOP = {
   light: 0.055,
   heavy: 0.11,
   special: 0.145,
+  super: 0.26,
 };
 
 /** Visual feel: shake strength and trail lengths are here, not in the renderer. */
@@ -56,11 +57,16 @@ export const METER = {
   max: 100,
   gainPerBlock: 4,
   gainPerTake: 6,
+  gainPerDeal: 3,
+  /** A full bar turns gold and offers the super; the bar empties by the super's cost. */
+  superCost: 100,
 };
 
 /** The language and the title the page and the HUD carry. */
 export const TEXT = {
   title: 'EMBERLINE',
+  /** The build's own banner, mirrored by GAME_BANNER in the handing-in main.ts. */
+  banner: 'EMBERLINE v2 — two player fighting game',
   subtitle: 'Two fighters. One line of fire.',
 };
 
@@ -74,6 +80,7 @@ export const FIGHTERS = {
     name: 'SOLENE',
     title: 'the Ember Monk',
     quote: 'Warm hands, cold nerve.',
+    superName: 'EMBER WAVE',
     accent: '#ff9a4d',
     accentDeep: '#c9551e',
     skin: '#f3c7a2',
@@ -93,6 +100,7 @@ export const FIGHTERS = {
     name: 'KESTREL',
     title: 'the Iron Gale',
     quote: 'Nothing holds the wind.',
+    superName: 'GALE SPIKE',
     accent: '#59d7ff',
     accentDeep: '#1a6f96',
     skin: '#d9a578',
@@ -136,6 +144,15 @@ export const PALETTE = {
   p2: '#59d7ff',
 };
 
+/** How much of the super meter a landed hit of each move builds. */
+export const METER_GAIN = {
+  jab: 5,
+  kick: 9,
+  upper: 11,
+  special: 12,
+  super: 20,
+};
+
 export const FONT = '"Segoe UI", system-ui, -apple-system, sans-serif';
 export const FONT_TITLE = '"Impact", "Haettenschweiler", "Arial Black", sans-serif';
 
@@ -150,3 +167,53 @@ export const WALK = 250;
 
 /** The meter a bolt costs. */
 export const SPECIAL_COST = 25;
+
+/**
+ * The two stages: the ridge at dusk and the hall of banded stone at night. `variant` picks which
+ * builder paints the bands; the two carry their own palettes, so neither reads as a recolour of
+ * the other. A round picks a different stage from the one before it.
+ */
+export const STAGES = { RIDGE: 'ridge', HALL: 'hall' };
+
+export const STAGE_LOOKS = {
+  ridge: {
+    id: STAGES.RIDGE,
+    name: 'EMBER RIDGE',
+    variant: 'outdoor',
+    skyTop: '#1a1030',
+    skyMid: '#4b2350',
+    skyLow: '#a84b4f',
+    haze: '#e2805f',
+    sun: '#ffcf8a',
+    farRidge: '#3a2247',
+    midRidge: '#2a1c38',
+    nearRidge: '#1b1527',
+    floor: '#241a26',
+    floorLine: '#3c2c3e',
+    stone: '#33253a',
+    ember: '#ffb066',
+    flash: '#ffcf8a',
+  },
+  hall: {
+    id: STAGES.HALL,
+    name: 'EMBER HALL',
+    variant: 'hall',
+    skyTop: '#0b1220',
+    skyMid: '#14304a',
+    skyLow: '#3d6b8a',
+    haze: '#54809c',
+    sun: '#dff1ff',
+    wall: '#2b333f',
+    farRidge: '#1d2c3a',
+    midRidge: '#232b3a',
+    nearRidge: '#141a24',
+    floor: '#1c232e',
+    floorLine: '#41566e',
+    stone: '#2b3542',
+    ember: '#ffcf8a',
+    glow: '#ff9a4d',
+    coal: '#b3491f',
+    trim: '#e4b16a',
+    flash: '#bfe4ff',
+  },
+};

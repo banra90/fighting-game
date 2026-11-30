@@ -49,8 +49,14 @@ export function createCombat(fighters, bolts, effects, audio) {
       defender.state = STATE.BLOCKSTUN;
       defender.stateTime = 0;
       defender.blockStunLeft = Math.max(defender.blockStunLeft ?? 0, data.blockStun);
-      effects.block(centre.x, centre.y, facing);
-      audio.blockHit();
+      if (data.super) {
+        effects.superBurst(centre.x, centre.y, facing);
+        effects.shake(18);
+        audio.blockHit();
+      } else {
+        effects.block(centre.x, centre.y, facing);
+        audio.blockHit();
+      }
       attacker.meter = Math.min(METER.max, attacker.meter + METER.gainPerBlock);
       attacker.attack?.connect();
       freeze = Math.max(freeze, data.hitstop * 0.5);
@@ -68,9 +74,20 @@ export function createCombat(fighters, bolts, effects, audio) {
     defender.hitStunLeft = Math.max(defender.hitStunLeft ?? 0, data.hitStun);
     defender.guarding = false;
     defender.attack = null;
-    effects.hit(centre.x, centre.y, damage / 4, facing);
-    audio.punch(Math.min(1.4, damage / 6));
-    attacker.meter = Math.min(METER.max, attacker.meter + data.meterGain);
+    if (data.super) {
+      // A super throws the body higher, burns the screen and rings the bell.
+      defender.vy = -(data.launch ?? 560);
+      defender.flash = 0.3;
+      effects.superBurst(centre.x, centre.y, data.push > 0 ? facing : 1);
+      effects.shake(30);
+      audio.superHit();
+    } else {
+      effects.hit(centre.x, centre.y, damage / 4, facing);
+      audio.punch(Math.min(1.4, damage / 6));
+    }
+    // The attacker's bar: a sliver per landed hit, a share of the damage on a clean blow, and the
+    // defender's bar fills from taking it (applyDamage above).
+    attacker.meter = Math.min(METER.max, attacker.meter + data.meterGain + damage * METER.gainPerDeal * 0.1);
     attacker.attack?.connect();
     freeze = Math.max(freeze, data.hitstop);
     hitTick += 1;
