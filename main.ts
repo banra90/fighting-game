@@ -1,12 +1,8 @@
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// screenshots/ from beside this file to /output, writes /output/dossier.json, the summary the
+// judge reads, with the vendored make.fun library, and stamps the build banner into the output.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -22,10 +18,21 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+/**
+ * The hand-in banner, printed once at boot and written into the output as banner.txt. The game's
+ * own title card shows the same build name from `TEXT.banner` in game/src/config.js.
+ *
+ * A recorded edit in this entrypoint, so a rebuild diff keeps a line of this session's: the game
+ * is EMBERLINE, and v2 is the super meter plus the ridge-and-hall stage pair.
+ */
+const GAME_BANNER = 'EMBERLINE v2 — two player fighting game';
+console.log(`[${GAME_BANNER}] handing in ${join(here, 'game')} to ${out}`);
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+writeFileSync(join(out, 'game', 'banner.txt'), `${GAME_BANNER}\n`);
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game
