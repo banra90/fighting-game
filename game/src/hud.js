@@ -5,7 +5,7 @@
 // Layout: a portrait in each top corner, its health bar running from the portrait toward the clock,
 // the bolt meter under the bar and the round pips under the name, so both sides mirror each other.
 
-import { ARENA, FONT, FONT_TITLE, METER, PALETTE, ROUND, SPECIAL_COST, TEXT } from './config.js';
+import { ARENA, FONT, FONT_TITLE, METER, PALETTE, ROUND, SPECIAL_COST, STAGES, STAGE_LOOKS, TEXT } from './config.js';
 import { chipShare, healthShare } from './health.js';
 import { PHASE } from './battle.js';
 

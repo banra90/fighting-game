@@ -1,4 +1,4 @@
-// The screenshot scenes behind ?shot=title|play|ko|win|controls|debug|super. Each runs the real
+// The screenshot scenes behind ?shot=title|play|ko|win|controls|debug|super|hall. Each runs the real
 // battle forward under the demo pilot (or a held-key phrase below) so the frame is a real render of
 // the game's own code, then hands back the screen to draw over it. The seed passed in makes a scene
 // repeatable.
@@ -40,7 +40,7 @@ function press(battle, side, held, seconds) {
 
 /** Put a scene on the battle and return the screen to draw. */
 export function stageShot(name, { battle, random, effects }) {
-  battle.start({ stage: STAGES.RIDGE });
+  battle.start(name === 'hall' ? { stage: STAGES.HALL } : { stage: STAGES.RIDGE });
   battle.state.demo = true;
   if (name === 'play') {
     // A set-piece: player 1 lands a jab, player 2 backs off with its guard up, then player 1 fires
@@ -127,6 +127,28 @@ export function stageShot(name, { battle, random, effects }) {
       loser.x = ARENA.width - 210;
       winner.facing = 1;
     }
+    return { screen: SCREEN.MATCH, debug: false };
+  }
+  if (name === 'hall') {
+    // The second arena: an exchange in the hall, framed between the braziers with the rain
+    // falling behind the window column.
+    autoPlay(battle, random, 7);
+    const [a, b] = battle.fighters;
+    effects.clear();
+    for (let k = 0; k < 10; k += 1) {
+      battle.command(0, { move: 0, jump: false, startBlock: false, attack: null, super: false, dash: 0 });
+      battle.command(1, { move: 0, jump: false, startBlock: true, attack: null, super: false, dash: 0 });
+      battle.step(STEP);
+    }
+    a.state = 'idle';
+    b.state = 'idle';
+    a.x = 460;
+    b.x = 800;
+    a.facing = 1;
+    b.facing = -1;
+    a.attack = null;
+    b.attack = null;
+    press(battle, 0, ['KeyG'], 0.1);
     return { screen: SCREEN.MATCH, debug: false };
   }
   if (name === 'super') {

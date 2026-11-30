@@ -5,7 +5,7 @@
 
 import { ARENA, PALETTE, STAGES } from './config.js';
 import { drawFighter, drawShadow, drawBoxes, drawTrail } from './fighter-sprite.js';
-import { drawHud, drawPause, drawControlsCard, drawDemoBadge, drawChips } from './hud.js';
+import { drawHud, drawPause, drawControlsCard, drawDemoBadge, drawChips, drawStageSlate } from './hud.js';
 import { drawTitle } from './title-screen.js';
 import { SPARK } from './effects.js';
 import { hurtbox } from './fighter.js';
@@ -277,6 +277,9 @@ export function createRenderer(canvas, stage) {
       return;
     }
     drawHud(context, battle);
+    if (battle.state.slateTime < 2.2) {
+      drawStageSlate(context, battle.state.stage, battle.state.round);
+    }
     if (scene.demoCountdown !== null) {
       drawDemoBadge(context, scene.demoCountdown);
     }
