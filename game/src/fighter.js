@@ -1,11 +1,7 @@
-// A fighter: the body, its state and the numbers the rest of the game reads. Fighters hold no
-// drawing code; render.js reads these fields and fighter-sprite.js paints them. The combat queue
-// feeds every fighter a command from its controller (a keyboard scheme or the demo AI), and only
-// the state handlers move the body, so both players obey exactly the same rules.
-//
-// A fighter's buttons are mapped to its archetype's moves here: the "heavy" button is a launcher up
-// close for a brawler and a long kick for a striker, so the two fighters play differently through
-// the same buttons, and the super button takes the archetype's own super (a lunge or a flame wave).
+// A fighter: the body, its state and the numbers read elsewhere. No drawing here. Every fighter
+// takes commands from a controller (a keyboard scheme or the AI) and only the state handlers move
+// it, so both players obey the same rules. Buttons map to archetype moves: a brawler's heavy is a
+// launcher, a striker's a long kick, and the super is the archetype's own (lunge or flame wave).
 
 import { ARENA, BODY_GAP } from './config.js';
 import { STATE, enter } from './states.js';

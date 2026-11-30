@@ -1,11 +1,7 @@
-// The fighter state machine. A fighter is always in exactly one state, each state is a small set of
-// handlers (enter, step, exit) chosen from this table by name, and a state names the states it may
-// step into. That table is the whole rule set: a move's reach and recovery cannot make a fighter
-// teleport, a blocked attack leaves a fighter in blockstun, and a knocked-out fighter cannot act
-// until the round resets it.
-//
-// States: idle, walk, jump, attack, block, hitstun, blockstun, dash, ko.
-// A state handler never draws; it only moves numbers that render.js and the HUD read.
+// The fighter state machine: a fighter is in exactly one state and each state names the states it
+// may step into. That table is the rule set, so no move can make a fighter teleport and a
+// knocked-out fighter cannot act until the round resets it. States: idle, walk, jump, attack,
+// block, hitstun, blockstun, dash, ko. Handlers move numbers only; render.js and the HUD draw.
 
 export const STATE = {
   IDLE: 'idle',

@@ -1,6 +1,5 @@
-// Health, chip damage and the KO. A fighter's health is its real pool; `chip` is the pale strip
-// behind it that eases down to the real value, so a hit reads as a bite taken out of the bar. The
-// controller applies damage, block chip and healing here and watches for a knockout.
+// Health and meter. `chip` is the pale strip that eases down behind the real health, so a hit
+// reads as a bite out of the bar. Damage, block chip and meter all move here.
 
 import { CHIP_SPEED, METER } from './config.js';
 

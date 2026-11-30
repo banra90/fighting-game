@@ -1,10 +1,6 @@
-// Per-state behaviour, one handler per state in states.js. Each handler is called every fixed step
-// with the fighter and the command the controller issued; it writes velocity, runs the attack clock
-// and decides when the state is over. Keeping the handlers here means the fighter file only holds
-// data and the state table only holds names.
-//
-// The command's `attack` field is an abstract button ('light', 'heavy', 'special'); the handler
-// looks up which move that button is for this fighter's archetype and pays the meter for a bolt.
+// Per-state behaviour, one handler per state in states.js: each writes velocity, runs the attack
+// clock and decides when the state ends. `command.attack` is an abstract button the handler maps to
+// this fighter's archetype move, and `command.super`, when the bar is full, to its super.
 
 import { GRAVITY, JUMP_SPEED, METER, SPECIAL_COST, WALK } from './config.js';
 import { createAttack } from './attacks.js';
