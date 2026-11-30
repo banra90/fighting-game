@@ -1,7 +1,5 @@
-// The screenshot scenes behind ?shot=title|play|ko|win|controls|debug|super|hall. Each runs the real
-// battle forward under the demo pilot (or a held-key phrase below) so the frame is a real render of
-// the game's own code, then hands back the screen to draw over it. The seed passed in makes a scene
-// repeatable.
+// The screenshot scenes behind ?shot=title|play|ko|win|controls|debug|super|hall: each runs the
+// real battle forward, so the frame is the game's own render. The seed makes a scene repeatable.
 
 import { ARENA, ROUND, STAGES, STEP } from './config.js';
 import { createDemoPilot } from './demo-ai.js';

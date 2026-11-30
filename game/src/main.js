@@ -1,10 +1,8 @@
-// The screen flow and the one loop. Input is read every fixed step, the battle advances in fixed
-// 1/60 s steps, the renderer paints after. Screens: title (an attract match runs behind it),
-// controls card, the live match and the pause that freezes it. Player 2's scheme is handed to the
-// demo AI after five seconds of player-2 idling, and given back on the next key.
+// The screen flow and the one loop: input each fixed step, the battle in fixed 1/60 s steps, the
+// render after. Screens: title (with an attract match behind it), controls, the match and its pause.
+// Player 2's scheme goes to the demo AI after five idle seconds and comes back on the next key.
 //
-// ?shot=title|play|ko|win|controls (with &seed=N) stages a scene for a screenshot instead of
-// running the loop: the scene is simulated for real, painted twice and window.__shotReady is set.
+// ?shot=<scene> (with &seed=N) stages a real scene for a screenshot and sets window.__shotReady.
 
 import { DEMO, METER, STEP, STAGES, TEXT } from './config.js';
 import { createRandom } from './random.js';

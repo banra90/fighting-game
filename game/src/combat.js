@@ -1,11 +1,7 @@
-// The combat resolver: every step it places each fighter's live hitboxes in world space, tests them
-// against the other hurtbox and the other guard, and turns a touch into damage, stun, knockback,
-// meter, sparks and sound. It also resolves bolts against bodies and against each other.
-//
-// Block rules: a guard stops a grounded attack from the front while the defender holds back, code
-// block chip only, no error in the guard makes it a clean block and the mix-up. A bolt is blocked
-// only when the guard is up and the body faces the bolt. A launcher that is cleanly blocked pops
-// the defender off the ground a little. Throws do not exist; the answer to a turtle is the bolt.
+// The combat resolver: each step it places live hitboxes in world space, tests them against the
+// other hurtbox and guard, and turns a touch into damage, stun, knockback, meter, sparks and sound;
+// it resolves bolts too. A hold-back guard stops a grounded attack from the front and chips only;
+// a bolt is blocked only with the guard up and the body facing it. There are no throws.
 
 import { ARENA, METER } from './config.js';
 import { MOVES } from './moves.js';

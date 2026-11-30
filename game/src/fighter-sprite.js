@@ -1,8 +1,6 @@
-// The fighters' bodies, drawn with canvas: no sprite sheets and no images. Each fighter is a rig of
-// a pelvis, chest, head, two arms and two legs placed in local space (y up from the feet, x forward
-// with the facing applied), and every pose sets those joints. The state, the move and the elapsed
-// time of its attack pick the pose, so idle, walk, jump, block, attack, hit and KO all animate and
-// the two silhouettes stay distinct: Solene is light and long-limbed, Kestrel is heavy and wide.
+// The fighters' bodies, drawn with canvas: no sprite sheets, no images. Each fighter is a rig of a
+// pelvis, chest, head, two arms and two legs in local space (y up, x forward), and every pose sets
+// those joints, so every state and move animates and the two silhouettes stay distinct.
 
 import { FIGHTERS } from './config.js';
 import { STATE } from './states.js';
@@ -172,7 +170,7 @@ function specialPose(u) {
   return joints;
 }
 
-/** The super's wind-up and release: a deep crouch loading, then both arms thrown open. */
+/** The super: a crouch loading, then the arms thrown open; the style picks wave or lunge. */
 function superPose(style, u) {
   const joints = stance(0, 1);
   const load = u < 0.32 ? easeOut(u / 0.32) : 1;

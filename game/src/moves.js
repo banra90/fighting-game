@@ -1,12 +1,7 @@
-// Frame data for every attack. One table, read by the fighter state machine, the combat resolver
-// and the hurtbox builder, so a move's timing, reach and stun live in exactly one place.
-//
-// Hitboxes are local to the fighter's feet: x grows forward from the body's centre (already
-// mirrored by facing), y grows downward, so negative y is above the ground. A hitbox is live only
-// between `from` and `to` seconds of its move.
-//
-// `cancelAfterHit` is the window, from the first active frame, in which an attack that connected
-// may be chained into the next stronger move. That is where combos come from.
+// Frame data for every attack, in one table read by the state machine, the resolver and the
+// boxes. Hitboxes are local to the feet (x forward, already mirrored; negative y above the ground)
+// and live only between `from` and `to` seconds. `cancelAfterHit` is the window in which a move
+// that connected may chain into the next stronger one: that is where combos come from.
 
 import { HITSTOP, METER_GAIN } from './config.js';
 
@@ -97,11 +92,8 @@ export const MOVES = {
     muzzle: { x: 74, y: -168 },
     hitboxes: [],
   },
-  /**
-   * The super: paid for with a full bar and never chainable, so it is a commitment. Both fighters
-   * get the same cost, reach and damage, so neither is favoured; the wave and the lunge differ in
-   * what the hitboxes do over the move (moves.js below).
-   */
+  /** The super: a full bar buys it and nothing chains, so it is a commitment. The archetypes
+   * differ only in their box sets, below; the cost, reach and damage are shared. */
   super: {
     label: 'Super',
     startup: 0.4,

@@ -1,7 +1,6 @@
 // The renderer: it owns the canvas, scales the 1280x720 arena into the window, keeps the camera on
-// the fighters and paints each frame in order (stage, shadows, trails, fighters, bolts, sparks,
-// HUD, then whatever screen overlay is up). It reads state and never writes it, except for the
-// camera and the arena's own twinkle clock.
+// the fighters and paints each frame in order (stage, actors, sparks, HUD, overlays). It reads
+// state and never writes it, but for the camera and the frame clock.
 
 import { ARENA, PALETTE, STAGES } from './config.js';
 import { drawFighter, drawShadow, drawBoxes, drawTrail } from './fighter-sprite.js';

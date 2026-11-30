@@ -1,6 +1,5 @@
-// Transient effects: hit sparks, ground dust, floating damage numerals and the screen shake. Each
-// is a pooled object with a short life; the pool never grows after the battle starts, so a long
-// fight allocates nothing. The battle tells the effect layer what happened; render.js only draws.
+// Transient effects: sparks, dust, numerals, shake and the super flash. Every effect is pooled and
+// never allocated after the battle starts; the battle says what happened and render.js draws it.
 
 import { ARENA, FEEL } from './config.js';
 import { range } from './random.js';

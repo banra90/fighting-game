@@ -1,9 +1,6 @@
-// The interface: the two health bars with their names, round pips and bolt meters, the round clock,
-// the round and match banners, the pause panel and the controls card. Everything here is drawn in
-// arena space over the stage and reads only the battle's numbers, never changing them.
-//
-// Layout: a portrait in each top corner, its health bar running from the portrait toward the clock,
-// the bolt meter under the bar and the round pips under the name, so both sides mirror each other.
+// The interface: health bars, round pips and meters, the clock, the banners, the pause panel and
+// the controls card, all in arena space and reading only the battle's numbers. Each side mirrors
+// the other: a portrait in the corner, its bar toward the clock, its meter beneath.
 
 import { ARENA, FONT, FONT_TITLE, METER, PALETTE, ROUND, SPECIAL_COST, STAGES, STAGE_LOOKS, TEXT } from './config.js';
 import { chipShare, healthShare } from './health.js';

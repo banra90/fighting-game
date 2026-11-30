@@ -1,17 +1,8 @@
-// The battle: two fighters, a round timer, the round and match scoring, and the phases a round
-// passes (intro, fight, knockout, round over, match over). The battle owns the fixed step for the
-// simulation; the screen flow above it (title, controls, the match) only calls step.
+// The battle: two fighters, the round timer and scoring, and the phases a round passes (intro,
+// fight, ko, roundEnd, matchEnd). It owns the fixed step; the screen flow only calls step.
 //
-// Each round is fought on a stage, and a round never repeats the stage of the round before it: the
-// first round takes the match's opening stage (picked on the title, or coin-tossed) and later
-// rounds alternate, so a full best of three always shows both arenas.
-//
-// Phases:
-//   intro     the round's name card, both fighters frozen
-//   fight     timer runs, combat resolves
-//   ko        a fighter is down, hitstop and the KO banner
-//   roundEnd  the round's winner is shown, then the next round's intro or the match result
-//   matchEnd  the match's winner and the standings
+// A round never repeats the stage before it: the opening round takes the match's stage (picked on
+// the title, or tossed) and later rounds alternate, so a best of three shows both arenas.
 //
 // Best of three: the first to two round wins takes the match, and a 60 second expiry awards the
 // round to the healthier fighter (a draw replays the round, never the whole match).

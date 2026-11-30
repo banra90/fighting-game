@@ -1,8 +1,6 @@
-// The stage: an outdoor ridge over an ember field, painted in four parallax bands (sky, far ridge,
-// mid ridge and the near ground) and an indoor hall of chained braziers. The camera slides between
-// the fighters and each band moves a fraction of the camera's travel, so a stage reads as deep. A
-// stage's bands are prerendered once into offscreen canvases at fixed widths and tiled, so each
-// frame only blits them; the lookup table is built when the game starts, never per frame.
+// The stages: the ridge at dusk and the hall at night, each painted in parallax bands (sky, wall
+// or ridge, totems, near ground). Bands are prerendered once into offscreen canvases and tiled, and
+// each moves a fraction of the camera, so a stage reads deep with only blits per frame.
 
 import { ARENA, PALETTE, STAGE_LOOKS, STAGES } from './config.js';
 
@@ -80,10 +78,7 @@ function buildSky(random, look) {
   return sky;
 }
 
-/**
- * The back wall of the hall: a stone storey with a window column open to the ridge beyond, burnt
- * posts, hanging cloth in the fighters' colours and a gallery of chained braziers.
- */
+/** The back wall of the hall: a storey of stone, a window column on the ridge, braziers and cloth. */
 function buildHall(random, look) {
   const hall = makeCanvas(BAND_WIDTH, ARENA.height);
   const context = hall.getContext('2d');
@@ -262,10 +257,7 @@ function tileBand(context, band, offset, y) {
   }
 }
 
-/**
- * Build every stage once. `selected` is the stage that starts on screen; a screenshot scene may
- * also ask for `stage` up front.
- */
+/** Build every stage once; `selected` starts on screen, a screenshot scene may ask for one. */
 export function createStage(random, selected = STAGES.RIDGE) {
   const built = new Map();
   let current = selected;
