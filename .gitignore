@@ -1,0 +1,5 @@
+# The local hand-in build (main.ts writes it); never part of the entry.
+out/
+# Editor and OS litter.
+.DS_Store
+Thumbs.db
