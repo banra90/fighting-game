@@ -38,12 +38,16 @@ export const DEMO = {
   idleSeconds: 5,
 };
 
-/** How many frames (steps) a hard hit freezes the whole world, so a big hit reads. */
+/**
+ * Hit-pause: the seconds a hard hit freezes the whole world, so the blow reads. A light hit takes
+ * three frames (50 ms), a heavy six (100 ms) and a super fourteen (240 ms), so a big hit reads
+ * hardest; the effects and the shake keep moving through the freeze.
+ */
 export const HITSTOP = {
-  light: 0.055,
-  heavy: 0.11,
-  special: 0.145,
-  super: 0.26,
+  light: 0.05,
+  heavy: 0.1,
+  special: 0.13,
+  super: 0.24,
 };
 
 /** Visual feel: shake strength and trail lengths are here, not in the renderer. */

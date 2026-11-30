@@ -167,6 +167,7 @@ function runGame() {
         if (screen === SCREEN.TITLE) startMatch();
         else if (screen === SCREEN.PAUSED) {
           screen = SCREEN.MATCH;
+          announce('Playing.');
         } else if (screen === SCREEN.MATCH && battle.matchOver) startMatch();
         else if (screen === SCREEN.CONTROLS) screen = controlsFrom;
       }

@@ -268,11 +268,23 @@ function drawCallOut(context, callOut, fighter) {
 export function drawPause(context, muted) {
   context.fillStyle = 'rgba(8, 4, 10, 0.6)';
   context.fillRect(0, 0, ARENA.width, ARENA.height);
-  panel(context, 396, 232, 488, 236, '#140c18', PALETTE.muted);
-  text(context, 'PAUSED', 640, 310, 54, PALETTE.text, 'center', FONT_TITLE);
-  text(context, 'P or Esc  resume        Q  quit to title', 640, 362, 16, PALETTE.muted, 'center', FONT, '600');
-  text(context, 'M  sound ' + (muted ? 'off' : 'on') + '        `  hitboxes', 640, 392, 16, PALETTE.muted, 'center', FONT, '600');
-  text(context, 'Hold back to guard.', 640, 434, 15, PALETTE.health, 'center', FONT, '600');
+  panel(context, 396, 218, 488, 252, '#140c18', PALETTE.muted);
+  text(context, 'PAUSED', 640, 292, 54, PALETTE.text, 'center', FONT_TITLE);
+  // Two columns of key and meaning, each key in a chip.
+  const keys = [
+    ['P', 'resume'], ['C', 'controls'], ['M', 'sound ' + (muted ? 'off' : 'on')],
+    ['Q', 'quit to title'], ['`', 'hitboxes'], ['Esc', 'resume'],
+  ];
+  for (let index = 0; index < keys.length; index += 1) {
+    const column = index % 2;
+    const row = Math.floor(index / 2);
+    const x = column === 0 ? 468 : 648;
+    const y = 344 + row * 30;
+    panel(context, x - 26, y - 19, 44, 25, '#241a2a', PALETTE.muted);
+    text(context, keys[index][0], x - 4, y - 1, 14, PALETTE.text, 'center', FONT, '700');
+    text(context, keys[index][1], x + 26, y - 1, 15, PALETTE.muted, 'left', FONT, '600');
+  }
+  text(context, 'Hold back to guard.', 640, 450, 15, PALETTE.health, 'center', FONT, '600');
 }
 
 /** The controls card, shown from the title and the pause menu. */
